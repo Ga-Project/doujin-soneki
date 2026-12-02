@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "./config";
 
 /** 収録ルート（"" = トップ、以降はサブパス。trailingSlash に合わせ末尾スラッシュ）。 */
-const ROUTES = ["", "tally/", "privacy/", "terms/"] as const;
+const ROUTES = ["", "tally/", "guide/busuu/", "privacy/", "terms/"] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return ROUTES.map((path) => ({

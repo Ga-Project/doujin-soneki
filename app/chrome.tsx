@@ -33,7 +33,8 @@ export function Okuzuke() {
           入力した内容はお使いのブラウザ内にのみ保存され、サーバーへ送信されません。
         </p>
         <p style={{ marginTop: "var(--ma-2)" }}>
-          奥付　同人ソンエキ ／ <Link href="/terms/">利用規約</Link> ・{" "}
+          奥付　同人ソンエキ ／ <Link href="/guide/busuu/">部数の決め方</Link> ・{" "}
+          <Link href="/terms/">利用規約</Link> ・{" "}
           <Link href="/privacy/">プライバシー</Link>
         </p>
       </div>
