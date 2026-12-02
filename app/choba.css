@@ -1888,3 +1888,387 @@ details.tatami > .tatami-body {
   margin-top: var(--ma-6);
   border-top: var(--rule-hoso);
 }
+
+/* =========================================================================
+ * 13. 読みもの（/guide/…）— 指南の帳
+ *     丁番（一・二…）を朱の判で左の欄に立て、本文は右の一本の段に流す。
+ *     表は帳面の罫（頭は太罫・行は糸罫）、割合は墨の帯で見せる。
+ * ========================================================================= */
+
+.shinan {
+  max-width: 820px;
+  margin-inline: auto;
+  padding: var(--ma-6) 0 var(--ma-4);
+}
+.shinan strong,
+.shinan b {
+  font-weight: 700;
+}
+.shinan .akaji-ji {
+  color: var(--shu);
+}
+.shinan-koto {
+  font-size: var(--ji-ran);
+  letter-spacing: 0.12em;
+  color: var(--sumi-2);
+}
+.shinan h1 {
+  margin-top: var(--ma-1);
+  font-family: var(--mincho);
+  font-size: var(--ji-hyodai);
+  line-height: 1.25;
+  padding-bottom: var(--ma-2);
+  border-bottom: var(--rule-niju);
+}
+.shinan-kobun {
+  display: block;
+  margin-top: var(--ma-1);
+  font-size: var(--ji-cho);
+  font-weight: 600;
+  color: var(--sumi-2);
+}
+@media (max-width: 719.98px) {
+  .shinan {
+    padding-top: var(--ma-4);
+  }
+  .shinan h1 {
+    font-size: 30px;
+  }
+  .shinan-kobun {
+    font-size: 18px;
+  }
+}
+.shinan-lead {
+  margin-top: var(--ma-3);
+  line-height: 1.9;
+  max-width: 40em;
+}
+.shinan-mokuji {
+  margin-top: var(--ma-3);
+  background: var(--kami-2);
+  border: var(--rule-waku);
+  border-left: 3px solid var(--ai);
+  padding: var(--ma-2) var(--ma-3);
+}
+.shinan-mokuji ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: mokuji;
+  display: grid;
+  gap: var(--ma-05);
+}
+.shinan-mokuji li {
+  counter-increment: mokuji;
+  display: flex;
+  gap: var(--ma-2);
+}
+.shinan-mokuji li::before {
+  content: counter(mokuji, cjk-ideographic);
+  flex: 0 0 1.5em;
+  font-family: var(--mincho);
+  color: var(--shu);
+  font-weight: 700;
+}
+.shinan-mokuji a {
+  color: var(--ai);
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.shinan-chui {
+  margin-top: var(--ma-2);
+  color: var(--sumi-2);
+  line-height: 1.8;
+}
+
+/* 一丁 = 判（丁番）の欄 + 本文の段 */
+.shinan-cho {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--ma-3);
+  margin-top: var(--ma-6);
+  padding-top: var(--ma-4);
+  border-top: var(--rule-futo);
+}
+@media (max-width: 719.98px) {
+  .shinan-cho {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ma-1);
+    margin-top: var(--ma-4);
+    padding-top: var(--ma-3);
+  }
+}
+.shinan-ban {
+  align-self: start;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--shu);
+  color: var(--shu);
+  font-family: var(--mincho);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-3deg);
+}
+@media (max-width: 719.98px) {
+  .shinan-ban {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+}
+.shinan-hon h2 {
+  font-family: var(--mincho);
+  font-size: var(--ji-cho);
+  line-height: 1.4;
+}
+.shinan-hon p {
+  margin-top: var(--ma-2);
+  line-height: 1.9;
+}
+.shinan-hon .sai {
+  line-height: 1.7;
+}
+.shinan-hon p.shinan-chu-p {
+  margin-top: var(--ma-1);
+  color: var(--sumi-2);
+}
+
+/* 式（帳面の一行） */
+.shinan-shiki {
+  margin-top: var(--ma-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ma-1) var(--ma-2);
+  padding: var(--ma-2) var(--ma-3);
+  background: var(--kami-2);
+  border-top: var(--rule-futo);
+  border-bottom: var(--rule-futo);
+  font-family: var(--mincho);
+  font-size: 18px;
+  line-height: 1.7;
+}
+.shinan-shiki > span:first-child {
+  font-weight: 700;
+}
+.shinan-shiki i {
+  font-style: normal;
+  margin-inline: 0.4em;
+  color: var(--shu);
+}
+.shinan-list {
+  margin: var(--ma-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--ma-1);
+}
+.shinan-list li {
+  padding-left: var(--ma-2);
+  border-left: 2px solid var(--keisen-ito);
+  line-height: 1.8;
+}
+
+/* 帳面の表 */
+.shinan-hyo {
+  margin-top: var(--ma-2);
+  overflow-x: auto;
+  background: var(--kami-2);
+  border: var(--rule-waku);
+}
+.shinan-hyo:focus-visible {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
+}
+.shinan-hyo table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ji-ran);
+}
+.shinan-hyo caption {
+  caption-side: top;
+  text-align: left;
+  padding: var(--ma-1) var(--ma-2);
+  background: var(--kami-3);
+  color: var(--sumi-2);
+  border-bottom: var(--rule-waku);
+}
+.shinan-hyo thead th {
+  text-align: right;
+  font-weight: 700;
+  padding: var(--ma-1) var(--ma-2);
+  border-bottom: var(--rule-futo);
+  white-space: nowrap;
+}
+.shinan-hyo thead th:first-child {
+  text-align: left;
+}
+.shinan-hyo tbody th {
+  text-align: left;
+  font-weight: 600;
+  padding: 10px var(--ma-2);
+  white-space: nowrap;
+}
+.shinan-hyo td {
+  text-align: right;
+  padding: 10px var(--ma-2);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
+}
+.shinan-hyo tbody tr + tr > * {
+  border-top: var(--rule-hoso);
+}
+.shinan-hyo tr.shinan-hyo-kugiri th {
+  background: var(--kami-3);
+  color: var(--sumi-2);
+  font-weight: 600;
+  border-top: var(--rule-waku);
+  border-bottom: var(--rule-waku);
+  padding-block: 4px;
+}
+.shinan-saiyo {
+  background: var(--zone-kuroji);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--aozumi);
+}
+.shinan-chu {
+  display: block;
+  color: var(--sumi-2);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+@media (max-width: 719.98px) {
+  .shinan-hyo thead th,
+  .shinan-hyo tbody th,
+  .shinan-hyo td {
+    padding-inline: 8px;
+  }
+  .shinan-hyo tbody th {
+    white-space: normal;
+  }
+}
+
+/* 元を取る割合の帯 */
+.shinan-bar {
+  margin: var(--ma-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--ma-1);
+}
+.shinan-bar li {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  grid-template-areas: "na waku" ". suu";
+  gap: 2px var(--ma-2);
+  align-items: center;
+}
+.shinan-bar-na {
+  grid-area: na;
+  font-weight: 600;
+}
+.shinan-bar-waku {
+  grid-area: waku;
+  height: 18px;
+  background: var(--zone-kuroji);
+  border: var(--rule-waku);
+  display: block;
+}
+.shinan-bar-moto {
+  display: block;
+  height: 100%;
+  background: var(--sumi);
+}
+.shinan-bar-suu {
+  grid-area: suu;
+  font-size: var(--ji-ran);
+  color: var(--sumi-2);
+}
+
+/* 決める順番（朱の連番） */
+.shinan-juni {
+  margin: var(--ma-2) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: juni;
+  display: grid;
+  gap: var(--ma-2);
+}
+.shinan-juni li {
+  counter-increment: juni;
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  line-height: 1.8;
+}
+.shinan-juni li::before {
+  content: counter(juni);
+  font-family: var(--mincho);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--shu);
+  font-variant-numeric: tabular-nums;
+}
+.shinan-juni li > div {
+  min-width: 0;
+}
+
+/* 導線 */
+.shinan-iza {
+  margin-top: var(--ma-4);
+  padding: var(--ma-3);
+  background: var(--kami-2);
+  border: var(--rule-waku);
+  border-top: var(--rule-futo);
+}
+.shinan-iza p {
+  margin-top: 0;
+}
+.shinan-iza-bt {
+  margin-top: var(--ma-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ma-1) var(--ma-2);
+}
+.shinan-oku {
+  margin-top: var(--ma-6);
+  padding-top: var(--ma-2);
+  border-top: var(--rule-hoso);
+  color: var(--sumi-2);
+  line-height: 1.8;
+}
+.shinan-oku p + p {
+  margin-top: var(--ma-1);
+}
+.shinan-oku a {
+  color: var(--ai);
+}
+
+/* トップの読みもの導線 */
+.yomi-iriguchi {
+  max-width: 640px;
+  padding: var(--ma-4) 0;
+}
+.yomi-iriguchi a.yomi-link {
+  display: block;
+  text-decoration: none;
+  color: var(--sumi);
+}
+.yomi-iriguchi .fusen {
+  transition: background var(--dur) var(--ease);
+}
+.yomi-iriguchi a.yomi-link:hover .fusen {
+  background: var(--kami-3);
+}
+.yomi-iriguchi strong {
+  font-family: var(--mincho);
+  font-size: var(--ji-komidashi);
+}
+.yomi-iriguchi .yomi-yaji {
+  color: var(--ai);
+}
