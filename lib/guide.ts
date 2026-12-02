@@ -31,10 +31,28 @@ export const EXAMPLE_SCENARIOS: readonly { id: "low" | "mid" | "high"; label: st
 
 /** 会場頒布（手数料なし）。 */
 export const VENUE: ChannelParams = { feeRate: 0, perItemFee: 0 };
-/** 委託の例: 手数料率 30%。 */
-export const CONSIGN_RATE: ChannelParams = { feeRate: 0.3, perItemFee: 0 };
-/** 委託の例: 手数料率 30% ＋ 1冊あたり定額 50円。 */
-export const CONSIGN_RATE_FLAT: ChannelParams = { feeRate: 0.3, perItemFee: 50 };
+/** 委託の例: 手数料率（%）。実在の委託先の料率とは一致させない架空の値。 */
+export const CONSIGN_PERCENT = 25;
+/** 委託の例: 1冊あたり定額の手数料（円）。 */
+export const CONSIGN_FLAT_YEN = 50;
+export const CONSIGN_RATE: ChannelParams = {
+  feeRate: CONSIGN_PERCENT / 100,
+  perItemFee: 0,
+};
+export const CONSIGN_RATE_FLAT: ChannelParams = {
+  feeRate: CONSIGN_PERCENT / 100,
+  perItemFee: CONSIGN_FLAT_YEN,
+};
+
+/** 委託・頒価の逆算など、100 部案を基準に掘り下げる案の部数。 */
+export const CHANNEL_PLAN_COPIES = 100;
+/** 刷り増しの比較先の部数案。 */
+export const EXTRA_PLAN_COPIES = 200;
+/**
+ * 「この割合の頒布で収支ゼロ」の割合。soneki.ts の priceRange が内部で 7 割に
+ * 固定している値と一致させる（test/guide.test.mjs で突き合わせる）。
+ */
+export const PRICE_HINT_SHARE = 0.7;
 
 /** 仮に混ぜて頒布するときの例（会場 60 部 + 委託 20 部）。 */
 export const MIX_VENUE = 60;
@@ -70,6 +88,9 @@ export interface GuideExample {
   bestByScenario: Record<"low" | "mid" | "high", number>;
   /** 100 部案を基準にした、頒布チャネル別の損益分岐。 */
   channelPlan: number;
+  /** 委託の例の手数料率（%）と定額（円）。 */
+  consignPercent: number;
+  consignFlatYen: number;
   channels: ChannelRow[];
   /** 100 部案で会場 60 + 委託 20 を頒布したときの損益。 */
   mix: { venue: number; consign: number; profit: number };
@@ -123,9 +144,12 @@ export function buildGuideExample(): GuideExample {
     bestByScenario[s.id] = best.copies;
   }
 
-  const channelPlan = 100;
-  const plan = must(rows.find((r) => r.copies === channelPlan) ?? null, "100部案");
-  const bigger = must(rows.find((r) => r.copies === 200) ?? null, "200部案");
+  const channelPlan = CHANNEL_PLAN_COPIES;
+  const plan = must(rows.find((r) => r.copies === channelPlan) ?? null, "基準の部数案");
+  const bigger = must(
+    rows.find((r) => r.copies === EXTRA_PLAN_COPIES) ?? null,
+    "刷り増し先の部数案",
+  );
   const extraCost = bigger.printTotal - plan.printTotal;
   const chRow = (id: ChannelRow["id"], label: string, ch: ChannelParams): ChannelRow => ({
     id,
@@ -142,9 +166,15 @@ export function buildGuideExample(): GuideExample {
     channelPlan,
     channels: [
       chRow("venue", "会場頒布（手数料なし）", VENUE),
-      chRow("rate", "委託 手数料30%", CONSIGN_RATE),
-      chRow("rateFlat", "委託 手数料30%＋1冊50円", CONSIGN_RATE_FLAT),
+      chRow("rate", `委託 手数料${CONSIGN_PERCENT}%`, CONSIGN_RATE),
+      chRow(
+        "rateFlat",
+        `委託 手数料${CONSIGN_PERCENT}%＋1冊${CONSIGN_FLAT_YEN}円`,
+        CONSIGN_RATE_FLAT,
+      ),
     ],
+    consignPercent: CONSIGN_PERCENT,
+    consignFlatYen: CONSIGN_FLAT_YEN,
     mix: {
       venue: MIX_VENUE,
       consign: MIX_CONSIGN,
@@ -169,4 +199,36 @@ export function buildGuideExample(): GuideExample {
     },
     priceHint: must(priceRange(channelPlan, VENUE, plan.baseCost), "頒価の逆算"),
   };
+}
+
+/**
+ * ページ本文が前提にしている数値の並び。崩れた述語の名前を返す（空なら成立）。
+ * ページはこれが空でなければビルドを止め、テストも同じ関数を呼ぶので、
+ * PR の CI（ビルドなし）でも本文と数値例の食い違いを検出できる。
+ */
+export function narrativeViolations(g: GuideExample): string[] {
+  const [a, b, c] = g.rows;
+  if (!a || !b || !c) return ["部数案が3つ無い"];
+  const o = (r: PlanRow, id: "low" | "mid" | "high") =>
+    r.outcomes.find((x) => x.id === id);
+  const [v, r1, r2] = g.channels;
+  if (!v || !r1 || !r2) return ["頒布方法が3つ無い"];
+  const bad: string[] = [];
+  const check = (name: string, ok: boolean | undefined) => {
+    if (!ok) bad.push(name);
+  };
+  check("弱気の最良は最小案", g.bestByScenario.low === a.copies);
+  check("強気の最良は中間案", g.bestByScenario.high === b.copies);
+  check("弱気で中間案は赤字", (o(b, "low")?.profit ?? 0) < 0);
+  check(
+    "弱気で最大案がさらに沈む",
+    (o(c, "low")?.profit ?? 0) < (o(b, "low")?.profit ?? 0),
+  );
+  check("並で最小案と中間案が同額", o(a, "mid")?.profit === o(b, "mid")?.profit);
+  check("並で最小案は取り逃しがある", (o(a, "mid")?.missed ?? 0) > 0);
+  check("元を取る割合は部数が増えるほど下がる",
+    a.breakEvenShare > b.breakEvenShare && b.breakEvenShare > c.breakEvenShare);
+  check("委託は会場より、定額付きは率のみより分岐が遅い",
+    v.breakEven < r1.breakEven && r1.breakEven < r2.breakEven);
+  return bad;
 }

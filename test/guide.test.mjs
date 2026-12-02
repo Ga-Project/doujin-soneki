@@ -9,7 +9,12 @@ import {
   EXAMPLE_PRICE,
   EXAMPLE_FIXED,
   EXAMPLE_PLANS,
+  CONSIGN_PERCENT,
+  CONSIGN_FLAT_YEN,
+  PRICE_HINT_SHARE,
+  narrativeViolations,
 } from "../lib/guide.ts";
+import { priceRange } from "../lib/soneki.ts";
 import { selectPrecache, splitPrecache } from "../scripts/stamp-sw-select.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -67,19 +72,25 @@ test("本文が述べる並び: 弱気は50部案・強気は100部案が最良�
 });
 
 test("委託: 手数料が重いほど分岐が後ろへずれる（100部案・費用33,000円）", () => {
+  // 例の手数料率は既存プリセット（30%）とずらした架空値
+  assert.equal(CONSIGN_PERCENT, 25);
+  assert.equal(CONSIGN_FLAT_YEN, 50);
   const by = Object.fromEntries(g.channels.map((c) => [c.id, c]));
   assert.equal(by.venue.net, 800);
-  assert.equal(by.rate.net, 560); // 800*0.7
-  assert.equal(by.rateFlat.net, 510); // 560-50
+  assert.equal(by.rate.net, 600); // 800*0.75
+  assert.equal(by.rateFlat.net, 550); // 600-50
   assert.equal(by.venue.breakEven, 42);
-  assert.equal(by.rate.breakEven, 59); // 33,000/560=58.93
-  assert.equal(by.rateFlat.breakEven, 65); // 33,000/510=64.70
+  assert.equal(by.rate.breakEven, 55); // 33,000/600=55 ちょうど
+  assert.equal(by.rateFlat.breakEven, 60); // 33,000/550=60 ちょうど
+  assert.equal(by.rate.label, "委託 手数料25%");
+  assert.equal(by.rateFlat.label, "委託 手数料25%＋1冊50円");
   assert.equal(g.channelPlan, 100);
+  assert.equal(g.consignPercent, 25);
 });
 
 test("会場60+委託20の損益と、刷り増し分だけの分岐", () => {
-  assert.equal(g.mix.profit, 60 * 800 + 20 * 560 - 33000); // 26,200
-  assert.equal(g.mix.profit, 26200);
+  assert.equal(g.mix.profit, 60 * 800 + 20 * 600 - 33000);
+  assert.equal(g.mix.profit, 27000);
   // 100→200部: 追加の印刷総額 12,000円 = 追加100部で1冊120円。12,000/800=15
   assert.deepEqual(g.extra, { from: 100, to: 200, cost: 12000, perCopy: 120, breakEven: 15 });
 });
@@ -87,6 +98,26 @@ test("会場60+委託20の損益と、刷り増し分だけの分岐", () => {
 test("頒価の逆算（10円単位切り上げ）: 完売で収支ゼロ=330円・7割で=480円", () => {
   // 33,000/100=330 / 33,000/70=471.4→480
   assert.deepEqual(g.priceHint, { sellout: 330, at70: 480 });
+  // 本文の「7割」は priceRange の内部の 7 割と一致している
+  assert.equal(PRICE_HINT_SHARE, 0.7);
+  const pr = priceRange(100, { feeRate: 0, perItemFee: 0 }, 33000);
+  assert.deepEqual(pr, g.priceHint);
+  assert.equal(Math.ceil(33000 / Math.floor(100 * PRICE_HINT_SHARE) / 10) * 10, pr.at70);
+});
+
+test("本文の前提（narrativeViolations）が例の数値で全て成立する", () => {
+  assert.deepEqual(narrativeViolations(g), []);
+});
+
+test("本文の前提が崩れたら narrativeViolations が名指しで検出する", () => {
+  const broken = structuredClone(g);
+  broken.bestByScenario.low = 100;
+  broken.rows[1].outcomes[0].profit = 5000; // 中間案が弱気で黒字に
+  broken.channels[1].breakEven = 40; // 委託が会場より早く損益分岐
+  const v = narrativeViolations(broken);
+  assert.ok(v.includes("弱気の最良は最小案"));
+  assert.ok(v.includes("弱気で中間案は赤字"));
+  assert.ok(v.includes("委託は会場より、定額付きは率のみより分岐が遅い"));
 });
 
 test("配線: sitemap・トップ・奥付からページへ導線がある", () => {
@@ -106,12 +137,54 @@ test("ページ: canonical・構造化データ・シミュレータへのリン
   assert.match(src, /type: "article"/);
 });
 
-test("ページ文面: 数値は計算結果から出す（金額リテラルを本文に手書きしない）", () => {
+/**
+ * JSX の本文テキスト断片だけを取り出す: return 以降から {…}（式・属性の式）を
+ * 入れ子ごと除き、タグの外側の文字列を返す。式の後ろに続く数字や ¥33,000 形式も
+ * 断片として残るので、本文への金額・部数の手書きを検出できる。
+ */
+function jsxTextFragments(src) {
+  const body = src.slice(src.indexOf("return (\n    <>"));
+  let out = "";
+  let depth = 0;
+  for (const ch of body) {
+    if (ch === "{") depth++;
+    else if (ch === "}") depth = Math.max(0, depth - 1);
+    else if (depth === 0) out += ch;
+  }
+  // 式を除いた残りから、タグの外側（>…<）の断片を取る
+  return [...out.matchAll(/>([^<>]+)</g)].map((m) => m[1]).filter((t) => t.trim());
+}
+/** 金額（¥・円）・部数・割合の数字を含む断片。「2〜3通り」「1冊」等の数え方は対象外。 */
+const HAND_WRITTEN = /[¥￥]\s*[0-9０-９]|[0-9０-９][0-9０-９,，]*\s*(円|部|%|％|割)|[0-9０-９],[0-9０-９]{3}/;
+const handWritten = (src) => jsxTextFragments(src).filter((t) => HAND_WRITTEN.test(t));
+
+test("ページ文面: 金額・部数・割合を本文に手書きしない（式の後ろの数字・¥表記も検出）", () => {
   const src = read("app/guide/busuu/page.tsx");
-  // JSX 本文中の「数字+円/部」の直書きを禁じる（式の説明に使う「1冊」「2〜3通り」等は対象外）
-  const body = src.slice(src.indexOf("export default function"));
-  assert.doesNotMatch(body, />[^<{]*[0-9,]{3,}\s*円/);
-  assert.doesNotMatch(body, />[^<{]*[0-9]{2,}\s*部/);
+  assert.ok(jsxTextFragments(src).length > 30, "断片の抽出が機能している");
+  assert.deepEqual(handWritten(src), []);
+});
+
+test("手書き検出の変異: 本文に数字を混ぜた版は fail する", () => {
+  const src = read("app/guide/busuu/page.tsx");
+  const mutate = (from, to) => {
+    assert.ok(src.includes(from), `変異元が見つからない: ${from}`);
+    return src.replace(from, to);
+  };
+  // 式の直後に続く数字（{…}の後ろ）
+  const m1 = mutate("費用は{formatYen(p100.baseCost)}。", "費用は33,000円。");
+  assert.ok(handWritten(m1).length > 0, "「費用は33,000円。」を検出する");
+  // ¥ 表記と割合
+  const m2 = mutate("費用は{formatYen(p100.baseCost)}。", "費用は¥33,000。手数料50%。");
+  assert.ok(handWritten(m2).length > 0, "「¥33,000」「50%」を検出する");
+  // 部数の手書き
+  const m3 = mutate("{g.extra.from}部案から{g.extra.to}部案へ", "{g.extra.from}部案から200部案へ");
+  assert.ok(handWritten(m3).length > 0, "「200部案」を検出する");
+});
+
+test("円の二重: 文中の Son は en 指定で視覚側にだけ円を付け、直後に円を直書きしない", () => {
+  const src = read("app/guide/busuu/page.tsx");
+  assert.doesNotMatch(src, /<Son [^>]*\/>\s*円/);
+  assert.match(src, /\{en \? "円" : ""\}/);
 });
 
 test("公開文面に特定の印刷所・委託先の固有名を出さない（価格の断定を避ける）", () => {
