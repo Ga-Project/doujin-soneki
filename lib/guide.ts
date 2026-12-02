@@ -53,6 +53,8 @@ export const EXTRA_PLAN_COPIES = 200;
  * 固定している値と一致させる（test/guide.test.mjs で突き合わせる）。
  */
 export const PRICE_HINT_SHARE = 0.7;
+/** 頒価の逆算の丸め幅（円）。priceRange は 10 円単位に切り上げる（test で突き合わせる）。 */
+export const PRICE_HINT_STEP = 10;
 
 /** 仮に混ぜて頒布するときの例（会場 60 部 + 委託 20 部）。 */
 export const MIX_VENUE = 60;
@@ -226,6 +228,10 @@ export function narrativeViolations(g: GuideExample): string[] {
   );
   check("並で最小案と中間案が同額", o(a, "mid")?.profit === o(b, "mid")?.profit);
   check("並で最小案は取り逃しがある", (o(a, "mid")?.missed ?? 0) > 0);
+  check(
+    "1冊あたり印刷費は部数が増えるほど下がり、刷り増しには追加費用が掛かる",
+    a.unitCost > b.unitCost && b.unitCost > c.unitCost && g.extra.cost > 0,
+  );
   check("元を取る割合は部数が増えるほど下がる",
     a.breakEvenShare > b.breakEvenShare && b.breakEvenShare > c.breakEvenShare);
   check("委託は会場より、定額付きは率のみより分岐が遅い",
