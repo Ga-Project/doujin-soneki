@@ -199,6 +199,29 @@ export default function Home() {
 
         <hr className="kugiri-futo" />
 
+        {/* 読みもの札（検索からの入口にもなる解説）。結果を見た直後に置く */}
+        <div className="daicho">
+          <section className="yomi-iriguchi" aria-labelledby="yomi-midashi">
+            <h2 id="yomi-midashi" className="sr-only">
+              読みもの
+            </h2>
+            <Link className="yomi-fuda" href="/guide/busuu/">
+              <span className="yomi-kicker">読みもの — 印刷の前に</span>
+              <span className="yomi-main">
+                <strong>同人誌は何部刷る？ 損益分岐から逆算する部数の決め方</strong>
+                <span className="yomi-yaji" aria-hidden="true">
+                  →
+                </span>
+              </span>
+              <span className="yomi-sho">
+                弱気・並・強気の三段で損益を並べ、委託の手数料で分岐がどうずれるかまで、数値例で順に解説します。
+              </span>
+            </Link>
+          </section>
+        </div>
+
+        <hr className="kugiri-futo" />
+
         {/* 当日欄 */}
         <div className="daicho">
           <section className="tojitsu" aria-labelledby="tojitsu-midashi">
@@ -217,29 +240,6 @@ export default function Home() {
               </div>
             </div>
             <TojitsuSenga />
-          </section>
-        </div>
-
-        <hr className="kugiri-hoso" />
-
-        {/* 読みもの（検索からの入口にもなる解説） */}
-        <div className="daicho">
-          <section className="yomi-iriguchi" aria-labelledby="yomi-midashi">
-            <h2 id="yomi-midashi" className="sr-only">
-              読みもの
-            </h2>
-            <Link className="yomi-link" href="/guide/busuu/">
-              <div className="fusen">
-                <p className="sai">読みもの — 印刷の前に</p>
-                <p>
-                  <strong>同人誌は何部刷る？</strong>
-                  <span className="yomi-yaji"> 損益分岐から逆算する部数の決め方 →</span>
-                </p>
-                <p className="sai">
-                  弱気・並・強気の三段で損益を並べ、委託の手数料で分岐がどうずれるかまで、数値例で順に解説します。
-                </p>
-              </div>
-            </Link>
           </section>
         </div>
 

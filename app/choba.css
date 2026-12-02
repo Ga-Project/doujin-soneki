@@ -1413,6 +1413,10 @@ details.tatami > .tatami-body {
 }
 .okuzuke a {
   color: var(--sumi-2);
+  display: inline-block;
+  padding: 8px 6px;
+  min-height: 32px;
+  line-height: 1.6;
 }
 .okuzuke a:hover {
   color: var(--sumi);
@@ -2028,6 +2032,7 @@ details.tatami > .tatami-body {
 .shinan-hon p {
   margin-top: var(--ma-2);
   line-height: 1.9;
+  text-wrap: pretty;
 }
 .shinan-hon .sai {
   line-height: 1.7;
@@ -2112,8 +2117,18 @@ details.tatami > .tatami-body {
   font-weight: 600;
   padding: 10px var(--ma-2);
   white-space: nowrap;
+  min-width: 5.5em;
+}
+.shinan-th-1,
+.shinan-th-2 {
+  display: block;
+}
+.shinan-th-2 {
+  font-weight: 400;
+  color: var(--sumi-2);
 }
 .shinan-hyo td {
+  font-size: 14px;
   text-align: right;
   padding: 10px var(--ma-2);
   font-variant-numeric: tabular-nums lining-nums;
@@ -2138,18 +2153,19 @@ details.tatami > .tatami-body {
 .shinan-chu {
   display: block;
   color: var(--sumi-2);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.4;
   font-weight: 400;
-  white-space: nowrap;
+}
+/* 行見出しが長い表（頒布方法）は折り返してよい。短い行見出しの表は折らない */
+.shinan-hyo-tate tbody th {
+  white-space: normal;
 }
 @media (max-width: 719.98px) {
   .shinan-hyo thead th,
   .shinan-hyo tbody th,
   .shinan-hyo td {
-    padding-inline: 8px;
-  }
-  .shinan-hyo tbody th {
-    white-space: normal;
+    padding-inline: 6px;
   }
 }
 
@@ -2247,28 +2263,57 @@ details.tatami > .tatami-body {
 }
 .shinan-oku a {
   color: var(--ai);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
-/* トップの読みもの導線 */
+/* トップの読みもの札（帳面の札様式: 太罫の上罫＋枠・地は記入面） */
 .yomi-iriguchi {
-  max-width: 640px;
+  max-width: 720px;
   padding: var(--ma-4) 0;
 }
-.yomi-iriguchi a.yomi-link {
+.yomi-fuda {
   display: block;
-  text-decoration: none;
+  padding: var(--ma-2) var(--ma-3);
+  background: var(--kami-2);
+  border: var(--rule-waku);
+  border-top: var(--rule-futo);
   color: var(--sumi);
+  text-decoration: none;
+  font-size: var(--ji-hon);
+  line-height: 1.8;
+  transition: border-color var(--dur) var(--ease);
 }
-.yomi-iriguchi .fusen {
-  transition: background var(--dur) var(--ease);
+.yomi-fuda:hover {
+  border-color: var(--ai);
+  border-top-color: var(--ai);
 }
-.yomi-iriguchi a.yomi-link:hover .fusen {
-  background: var(--kami-3);
+.yomi-kicker {
+  display: block;
+  font-size: var(--ji-ran);
+  letter-spacing: 0.08em;
+  color: var(--sumi-2);
 }
-.yomi-iriguchi strong {
+.yomi-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ma-2);
+  margin-top: var(--ma-05);
+}
+.yomi-main strong {
   font-family: var(--mincho);
-  font-size: var(--ji-komidashi);
+  font-size: 19px;
+  line-height: 1.5;
 }
-.yomi-iriguchi .yomi-yaji {
+.yomi-yaji {
+  flex: none;
   color: var(--ai);
+  font-size: 20px;
+}
+.yomi-sho {
+  display: block;
+  margin-top: var(--ma-05);
+  color: var(--sumi-2);
 }
