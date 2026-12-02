@@ -205,12 +205,15 @@ export default function Home() {
             <h2 id="yomi-midashi" className="sr-only">
               読みもの
             </h2>
-            <Link className="yomi-fuda" href="/guide/busuu/">
+            <Link className="yomi-fuda" href="/guide/busuu/" prefetch={false}>
               <span className="yomi-kicker">読みもの — 印刷の前に</span>
               <span className="yomi-main">
-                <strong>同人誌は何部刷る？ 損益分岐から逆算する部数の決め方</strong>
+                <strong>
+                  <span className="yomi-ku">同人誌は何部刷る？</span>{" "}
+                  <span className="yomi-ku">損益分岐から逆算する部数の決め方</span>
+                </strong>
                 <span className="yomi-yaji" aria-hidden="true">
-                  →
+                  読む →
                 </span>
               </span>
               <span className="yomi-sho">

@@ -11,6 +11,7 @@ import {
   EXAMPLE_SCENARIOS,
   narrativeViolations,
   PRICE_HINT_SHARE,
+  PRICE_HINT_STEP,
 } from "../../../lib/guide";
 import { formatChobo, formatYen } from "../../../lib/soneki";
 
@@ -219,7 +220,7 @@ export default function BusuuGuide() {
               <p>
                 印刷所には、部数を変えた見積を2〜3通り頼んでおきます。そのうえで、頒布の想定を「弱気・並・強気」の三段で置き、案ごとの損益を横に並べます。刷った数より多くは売れないので、強気の想定でも売れる数は刷り部数で頭打ちです。
               </p>
-              <div className="shinan-hyo" role="region" aria-label="部数案ごとの損益の比較表" tabIndex={0}>
+              <div className="shinan-hyo" role="region" aria-label="部数案ごとの損益の比較表">
                 <table>
                   <caption>
                     頒価{formatYen(g.price)}・固定費{formatYen(g.fixed)}・会場頒布のみ
@@ -253,15 +254,17 @@ export default function BusuuGuide() {
                         <td key={r.copies} className="suji">{r.breakEven}部</td>
                       ))}
                     </tr>
+                  </tbody>
+                  <tbody>
                     <tr className="shinan-hyo-kugiri">
-                      <th scope="row" colSpan={4}>
+                      <th scope="rowgroup" colSpan={4}>
                         損益（円）
                       </th>
                     </tr>
                     {EXAMPLE_SCENARIOS.map((s) => (
                       <tr key={s.id}>
                         <th scope="row">
-                          <span className="shinan-th-1">{s.label}</span>
+                          <span className="shinan-th-1">{s.label}</span>{" "}
                           <span className="shinan-th-2 suji">{s.sold}部</span>
                         </th>
                         {g.rows.map((r) => {
@@ -277,9 +280,9 @@ export default function BusuuGuide() {
                               ) : null}
                               {o.soldOut && o.missed > 0 ? (
                                 <span className="shinan-chu">
-                                  完売
+                                  完売{" "}
                                   <br />
-                                  {o.missed}部取り逃し
+                                  {o.missed}部逃し
                                 </span>
                               ) : null}
                             </td>
@@ -291,7 +294,7 @@ export default function BusuuGuide() {
                 </table>
               </div>
               <p className="sai shinan-chu-p">
-                地色のついた欄は、その想定でいちばん損益が大きい案です（同額なら並べて示します）。△は赤字。
+                太字で下罫のついた欄は、その想定でいちばん損益が大きい案です（同額なら並べて示します）。△は赤字。
               </p>
               <p>
                 この例では、弱気（{sc("low").sold}部）なら{p50.copies}部案が最良で、{p100.copies}部案は<Son n={out(p100, "low").profit} en />と赤字に転じ、{p200.copies}部案は<Son n={out(p200, "low").profit} en />まで沈みます。並（{sc("mid").sold}部）では{p50.copies}部案と{p100.copies}部案がどちらも<Son n={out(p100, "mid").profit} en />で並び、差は「{p50.copies}部案は{out(p50, "mid").missed}部を取り逃す代わりに、下振れが浅い」ことだけです。強気（{sc("high").sold}部）になって初めて、{g.bestByScenario.high}部案が{p50.copies}部案を大きく引き離します。
@@ -303,7 +306,7 @@ export default function BusuuGuide() {
 
             <Cho no="三" id="cho-3" title="「多く刷るほど安い」の読み方">
               <p>
-                印刷は部数が増えるほど1冊あたりの単価が下がる階段状の料金が一般的です。例でも、1冊あたり印刷費は{p50.copies}部で{formatYen(p50.unitCost)}、{p100.copies}部で{formatYen(p100.unitCost)}、{p200.copies}部で{formatYen(p200.unitCost)}と下がります。刷り部数のうち何割を頒布できれば元が取れるかも、{pct(p50.breakEvenShare)}、{pct(p100.breakEvenShare)}、{pct(p200.breakEvenShare)}と下がっていきます。
+                多くの印刷所では、部数が増えるほど1冊あたりの単価が下がる階段状の料金になっています。例でも、1冊あたり印刷費は{p50.copies}部で{formatYen(p50.unitCost)}、{p100.copies}部で{formatYen(p100.unitCost)}、{p200.copies}部で{formatYen(p200.unitCost)}と下がります。刷り部数のうち何割を頒布できれば元が取れるかも、{pct(p50.breakEvenShare)}、{pct(p100.breakEvenShare)}、{pct(p200.breakEvenShare)}と下がっていきます。
               </p>
               <ul className="shinan-bar" role="list" aria-label="刷り部数のうち元を取るのに要る割合">
                 {g.rows.map((r) => (
@@ -333,7 +336,7 @@ export default function BusuuGuide() {
               <p>
                 書店やダウンロードの委託、通販サービスを使うと、頒布のたびに頒価から手数料が引かれます。1冊あたりの手取りが減るので、同じ費用でも損益分岐は後ろにずれます。{p100.copies}部案（費用{formatYen(p100.baseCost)}）で、頒価{formatYen(g.price)}のまま手数料だけを変えてみます。
               </p>
-              <div className="shinan-hyo shinan-hyo-tate" role="region" aria-label="頒布方法ごとの損益分岐" tabIndex={0}>
+              <div className="shinan-hyo shinan-hyo-tate" role="region" aria-label="頒布方法ごとの損益分岐">
                 <table>
                   <caption>{g.channelPlan}部案・頒価{formatYen(g.price)}</caption>
                   <thead>
@@ -391,7 +394,7 @@ export default function BusuuGuide() {
                 <li>
                   <div>
                   <b>頒価を見直す。</b>
-                  {g.channelPlan}部案で「完売でちょうど収支ゼロ」になる頒価は{formatYen(g.priceHint.sellout)}、「{Math.round(PRICE_HINT_SHARE * 10)}割の頒布で収支ゼロ」なら{formatYen(g.priceHint.at70)}です。頒価を上げれば1冊の手取りは増えますが、値上げで頒布数が減ることもあります。部数を決めたあとも、頒価は見直せる材料です。
+                  {g.channelPlan}部案で損益がゼロ以上になる最小の頒価（{PRICE_HINT_STEP}円刻み）は、完売なら{formatYen(g.priceHint.sellout)}、{Math.round(PRICE_HINT_SHARE * 10)}割の頒布なら{formatYen(g.priceHint.at70)}です。頒価を上げれば1冊の手取りは増えますが、値上げで頒布数が減ることもあります。部数を決めたあとも、頒価は見直せる材料です。
                 </div>
                 </li>
               </ol>

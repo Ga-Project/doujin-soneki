@@ -1407,7 +1407,7 @@ details.tatami > .tatami-body {
 
 .okuzuke {
   text-align: center;
-  padding: var(--ma-4) 0 var(--ma-6);
+  padding-block: var(--ma-4) var(--ma-6);
   font-size: var(--ji-sai);
   color: var(--sumi-2);
 }
@@ -2114,6 +2114,8 @@ details.tatami > .tatami-body {
 }
 .shinan-hyo tbody th {
   text-align: left;
+  font-size: 14px;
+  vertical-align: top;
   font-weight: 600;
   padding: 10px var(--ma-2);
   white-space: nowrap;
@@ -2129,6 +2131,7 @@ details.tatami > .tatami-body {
 }
 .shinan-hyo td {
   font-size: 14px;
+  vertical-align: top;
   text-align: right;
   padding: 10px var(--ma-2);
   font-variant-numeric: tabular-nums lining-nums;
@@ -2152,10 +2155,17 @@ details.tatami > .tatami-body {
 }
 .shinan-chu {
   display: block;
+  white-space: nowrap;
   color: var(--sumi-2);
   font-size: 13px;
   line-height: 1.4;
   font-weight: 400;
+}
+/* PC幅は先頭列を絞り、数値列を寄せる */
+@media (min-width: 720px) {
+  .shinan-hyo:not(.shinan-hyo-tate) tbody th:first-child {
+    width: 9em;
+  }
 }
 /* 行見出しが長い表（頒布方法）は折り返してよい。短い行見出しの表は折らない */
 .shinan-hyo-tate tbody th {
@@ -2295,9 +2305,12 @@ details.tatami > .tatami-body {
   letter-spacing: 0.08em;
   color: var(--sumi-2);
 }
+.yomi-ku {
+  display: inline-block;
+}
 .yomi-main {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--ma-2);
   margin-top: var(--ma-05);
